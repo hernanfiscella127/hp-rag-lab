@@ -1,0 +1,16 @@
+{"id": "v-lupus-sintomas", "pregunta": "¿Qué síntomas puede dar el lupus?", "docs_esperados": ["lupus"], "claves": ["fiebre", "mariposa"]}
+{"id": "v-vih-transmision", "pregunta": "¿Cómo se transmite el VIH?", "docs_esperados": ["vih"], "claves": ["agujas", "parto"]}
+{"id": "v-cirrosis-consecuencias", "pregunta": "¿A qué problemas puede llevar la cirrosis?", "docs_esperados": ["cirrosis"], "claves": ["sangrado", "hinchazón"]}
+{"id": "v-falciforme-causa", "pregunta": "¿Por qué se produce la enfermedad de células falciformes?", "docs_esperados": ["enfermedad-de-celulas-falciformes"], "claves": ["gen", "hemoglobina"]}
+{"id": "v-valvulas-sintomas", "pregunta": "¿Qué síntomas tiene una enfermedad de las válvulas del corazón?", "docs_esperados": ["enfermedades-de-las-valvulas-del-corazon"], "claves": ["fatiga", "mareos"]}
+{"id": "v-rehab-incluye", "pregunta": "¿Qué incluye un programa de rehabilitación pulmonar?", "docs_esperados": ["rehabilitacion-pulmonar"], "claves": ["ejercicio", "respiración"]}
+{"id": "v-hiperbarica", "pregunta": "¿Qué es la oxigenoterapia hiperbárica y para qué se usa?", "docs_esperados": ["terapia-con-oxigeno"], "claves": ["cámara", "quemaduras"]}
+{"id": "v-epoc-prevencion", "pregunta": "¿Cómo se puede prevenir la EPOC?", "docs_esperados": ["enfermedad-de-obstruccion-pulmonar-cronica"], "claves": ["fumar", "contaminación"]}
+{"id": "v-congenitos-sintomas", "pregunta": "¿Qué signos tiene un bebé con un defecto cardíaco congénito?", "docs_esperados": ["defectos-cardiacos-congenitos"], "claves": ["cianosis", "soplo"]}
+{"id": "v-tep-diagnostico", "pregunta": "¿Cómo se diagnostica un TEP?", "docs_esperados": ["embolia-pulmonar"], "claves": ["examen físico", "imagen"]}
+{"id": "v-esclero-tratamiento", "pregunta": "¿Cómo se trata la esclerodermia?", "docs_esperados": ["esclerodermia"], "claves": ["medicamentos", "terapia física"]}
+{"id": "v-epid-causas", "pregunta": "¿Qué puede causar una enfermedad pulmonar intersticial?", "docs_esperados": ["enfermedad-pulmonar-intersticial"], "claves": ["polvo", "autoinmunes"]}
+{"id": "v-mujer-infarto", "pregunta": "¿Qué pueden sentir las mujeres durante un ataque al corazón?", "docs_esperados": ["enfermedades-del-corazon-en-la-mujer"], "claves": ["presión", "náuseas"]}
+{"id": "v-sin-macitentan", "pregunta": "¿Cada cuánto se toma el macitentán?", "docs_esperados": [], "claves": []}
+{"id": "v-sin-tapse", "pregunta": "¿Qué valor de TAPSE se considera normal en el ecocardiograma?", "docs_esperados": [], "claves": []}
+{"id": "v-sin-esc", "pregunta": "¿Cómo se estratifica el riesgo de la HAP según las guías ESC/ERS?", "docs_esperados": [], "claves": []}

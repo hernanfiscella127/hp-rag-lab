@@ -25,6 +25,7 @@ def main() -> int:
     ap.add_argument("--ollama", action="store_true", help="usar Ollama (vectores y modelo de lenguaje)")
     ap.add_argument("--juez", action="store_true", help="juez de fidelidad con el modelo de lenguaje")
     ap.add_argument("--minimos", default="", help="metrica=valor,… ; sale con 1 si alguna queda abajo")
+    ap.add_argument("--preguntas", type=Path, default=None, help="otro set (p. ej. datos/preguntas-validacion.jsonl)")
     ap.add_argument("--salida", type=Path, default=Path("reportes"))
     a = ap.parse_args()
 
@@ -34,10 +35,11 @@ def main() -> int:
     if a.modo not in s.buscador.modos:
         sys.exit(f"El modo {a.modo} necesita el modelo de vectores: {'; '.join(s.avisos)}")
     juez = JuezOllama(ClienteOllama(conf.ollama_url), conf.modelo_chat) if a.juez else None
-    rep = evaluar(s.buscador, cargar_preguntas(), k=a.k, modo=a.modo, generador=s.generador, juez=juez)
+    rep = evaluar(s.buscador, cargar_preguntas(a.preguntas) if a.preguntas else cargar_preguntas(), k=a.k, modo=a.modo, generador=s.generador, juez=juez)
 
     a.salida.mkdir(exist_ok=True)
-    archivo = a.salida / f"evaluacion-{a.modo}-{rep.generador.replace(':', '_')}.md"
+    sufijo = f"-{a.preguntas.stem}" if a.preguntas else ""
+    archivo = a.salida / f"evaluacion-{a.modo}-{rep.generador.replace(':', '_')}{sufijo}.md"
     archivo.write_text(rep.markdown(), encoding="utf-8")
     metricas = rep.metricas()
     for k, v in metricas.items():

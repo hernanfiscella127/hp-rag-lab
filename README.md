@@ -52,7 +52,7 @@ Las claves bajas son esperables: la extractiva copia un pasaje y no arma una res
 el modelo de lenguaje tiene que mejorar sin perder abstención ni fidelidad.
 
 Con modelo de lenguaje (`qwen2.5:7b` y `bge-m3` en Ollama, GPU local, 14/12/2026; reportes completos en
-`reportes/ollama-*.md`):
+`reportes/ollama-*.md`). Primera versión del prompt:
 
 | Búsqueda | hit@4 | MRR | top1 | abstención correcta | citas válidas | cita al esperado | claves | fidelidad (juez) | mediana |
 |---|---|---|---|---|---|---|---|---|---|
@@ -61,8 +61,34 @@ Con modelo de lenguaje (`qwen2.5:7b` y `bge-m3` en Ollama, GPU local, 14/12/2026
 | híbrida | 1,00 | 1,00 | 1,00 | 1,00 | 1,00 | 0,96 | 0,89 | 1,00 | 5,3 s |
 
 El modelo dobla las claves de la línea de base (0,44 → 0,89–0,96) sin perder la abstención: se negó a
-contestar las 6 preguntas sin respuesta en el corpus, incluidas la dosis de sildenafil y el umbral de PAPm,
+contestar las preguntas sin respuesta en el corpus, incluidas la dosis de sildenafil y el umbral de PAPm,
 que un modelo "sabe" de memoria.
+
+### Mejoras, medidas con un set que no se usó para ajustar
+
+Leyendo las respuestas que fallaban, la búsqueda nunca era el problema: el fragmento correcto venía primero.
+Fallaba la redacción: el modelo resumía listas (dejaba afuera el electrocardiograma o el riesgo de incendio)
+y en una pregunta citó un fragmento de otra enfermedad. Para no ajustar el sistema a las 33 preguntas, antes
+de cambiar nada se armó `datos/preguntas-validacion.jsonl` (16 preguntas nuevas, 3 sin respuesta: macitentán,
+TAPSE normal, riesgo ESC/ERS) y se midió antes y después.
+
+| Cambio | Desarrollo (33): claves / citas / abstención | Validación (16): claves / citas / abstención |
+|---|---|---|
+| Prompt inicial | 0,89 / 1,00 / 1,00 | 0,92 / 1,00 / 1,00 |
+| «Nombrá todos los elementos de la lista», sin límite de oraciones | 1,00 / **0,78** / 1,00 | 0,96 / 1,00 / 1,00 |
+| + cita obligatoria al final del prompt y **una** corrección si la respuesta llega sin citas | 0,92 / 1,00 / 0,97 | 1,00 / 1,00 / 1,00 |
+| + la pregunta **antes y después** de los fragmentos | **1,00 / 1,00 / 1,00** | **1,00 / 1,00 / 1,00** |
+
+Con la versión final la búsqueda híbrida da 1,00 en todas las métricas de los dos sets, con fidelidad 1,00
+según el juez y una mediana de 5,8 s por respuesta. Lo que se aprendió en el camino:
+
+- Pedir respuestas completas sacó las citas de las respuestas cortas: cada mejora se mide en todas las
+  métricas, no sólo en la que se buscaba.
+- Retocar palabras del prompt con un modelo de 7B mejora un caso y empeora otro (se probó una variante que
+  bajó la validación a 0,96 y se descartó). Los cambios que se quedaron son de estructura: dónde va la regla
+  de citar, una corrección acotada a una llamada y la pregunta repetida alrededor de los fragmentos.
+- Son 49 preguntas: un 1,00 dice que no hay fallas conocidas, no que no haya fallas. El paso siguiente es
+  sumar preguntas, sobre todo reformuladas y con varias partes.
 
 **Lo que el juez no vio.** En la primera corrida, «¿Cómo se trata un TEP?» se respondió con el tratamiento de
 la trombosis venosa profunda, rotulada «(TEP)». El juez la dio por fiel: cada dato estaba en un fragmento,
@@ -73,6 +99,7 @@ el juez es una alarma barata y no reemplaza leer las respuestas.
 ```bash
 python scripts/evaluar.py                                      # línea de base, sin Ollama
 python scripts/evaluar.py --ollama --modo hibrido --juez       # vectores + modelo + juez
+python scripts/evaluar.py --ollama --modo hibrido --juez --preguntas datos/preguntas-validacion.jsonl
 ```
 
 Cada corrida deja una tabla por pregunta en `reportes/`. El CI falla si la línea de base baja de

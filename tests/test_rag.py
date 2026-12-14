@@ -118,6 +118,26 @@ def test_generador_ollama_reconoce_la_abstencion(fragmentos):
     assert r.abstuvo and r.citas == []
 
 
+class ClienteSecuencia:
+    def __init__(self, *textos):
+        self.textos, self.llamadas = list(textos), []
+
+    def chat(self, mensajes, modelo, formato_json=False):
+        self.llamadas.append(mensajes)
+        return self.textos.pop(0)
+
+
+def test_respuesta_sin_citas_se_corrige_una_vez(fragmentos):
+    res = Buscador(fragmentos).buscar("edad de diagnóstico de la hipertensión pulmonar", k=2)
+    c = ClienteSecuencia("Entre los 30 y 60 años.", "Entre los 30 y 60 años [1].")
+    r = GeneradorOllama(c, "m").generar("¿edad?", res)
+    assert r.citas == [1] and len(c.llamadas) == 2
+    # Con citas desde el principio no hay segunda llamada.
+    c2 = ClienteSecuencia("Entre los 30 y 60 años [1].")
+    GeneradorOllama(c2, "m").generar("¿edad?", res)
+    assert len(c2.llamadas) == 1
+
+
 def test_citas_fuera_de_rango_no_son_validas():
     assert extraer_citas("a [1] b [7] c [1]") == [1, 7]
 

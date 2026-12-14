@@ -13,10 +13,17 @@ NO_SE = "No encuentro esa información en los documentos disponibles."
 
 SISTEMA = f"""Respondés preguntas sobre salud usando SOLO los fragmentos numerados que te paso.
 Reglas:
-- Cada oración de la respuesta termina con la cita del fragmento que la respalda, por ejemplo [2]. Podés citar varios: [1][3].
 - No agregues nada que no esté en los fragmentos: ni dosis, ni valores, ni nombres de medicamentos, ni datos de otra fuente.
 - Si los fragmentos no responden la pregunta, contestá exactamente: «{NO_SE}» y nada más.
-- Español claro, en 2 a 5 oraciones. No des indicaciones para una persona en particular."""
+- Basate primero en el fragmento que responde directamente la pregunta (el de la sección que coincide con ella).
+- Si ese fragmento da una lista (síntomas, causas, estudios, riesgos, tratamientos), nombrá TODOS sus elementos;
+  no elijas sólo algunos.
+- Español claro y directo, sin introducciones. No des indicaciones para una persona en particular.
+- OBLIGATORIO: cada oración, aunque la respuesta sea de una sola, termina con la cita del fragmento que la
+  respalda. Ejemplo: «Suele diagnosticarse entre los 30 y los 60 años [1]. Es más común en mujeres [1][3].»"""
+
+PEDIDO_CITAS = ("Tu respuesta no tiene citas. Reescribila igual, sin cambiar el contenido, agregando al final de cada "
+                "oración la cita [n] del fragmento que la respalda.")
 
 
 @dataclass
@@ -53,10 +60,18 @@ class GeneradorOllama:
             return Respuesta(NO_SE, True, [], self.modelo)
         mensajes = [
             {"role": "system", "content": SISTEMA},
-            {"role": "user", "content": f"Fragmentos:\n\n{contexto(resultados)}\n\nPregunta: {aclarar_siglas(pregunta)}"},
+            # La pregunta va antes y después de los fragmentos: así el modelo los lee sabiendo qué buscar.
+            {"role": "user", "content": f"Pregunta: {aclarar_siglas(pregunta)}\n\nFragmentos:\n\n{contexto(resultados)}"
+                                        f"\n\nPregunta: {aclarar_siglas(pregunta)}"},
         ]
         texto = self.cliente.chat(mensajes, self.modelo).strip()
         abstuvo = _es_abstencion(texto)
+        if not abstuvo and not extraer_citas(texto):
+            # Una sola corrección: una respuesta sin citas no se puede verificar contra las fuentes.
+            mensajes += [{"role": "assistant", "content": texto}, {"role": "user", "content": PEDIDO_CITAS}]
+            corregido = self.cliente.chat(mensajes, self.modelo).strip()
+            if extraer_citas(corregido) and not _es_abstencion(corregido):
+                texto = corregido
         return Respuesta(NO_SE if abstuvo else texto, abstuvo, [] if abstuvo else extraer_citas(texto), self.modelo)
 
 
