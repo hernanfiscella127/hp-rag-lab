@@ -1,0 +1,33 @@
+{"id": "hp-que-es", "pregunta": "¿Qué es la hipertensión pulmonar?", "docs_esperados": ["hipertension-pulmonar"], "claves": ["presión", "pulmones"]}
+{"id": "hp-sintomas", "pregunta": "¿Qué síntomas tiene una persona con HP?", "docs_esperados": ["hipertension-pulmonar"], "claves": ["respirar", "fatiga"]}
+{"id": "hp-causas", "pregunta": "¿Qué enfermedades pueden causar hipertensión pulmonar?", "docs_esperados": ["hipertension-pulmonar"], "claves": ["epoc"]}
+{"id": "hp-diagnostico", "pregunta": "¿Con qué estudios se diagnostica la hipertensión pulmonar?", "docs_esperados": ["hipertension-pulmonar"], "claves": ["electrocardiograma"]}
+{"id": "hp-tratamiento", "pregunta": "¿Qué tratamientos hay para la hipertensión pulmonar?", "docs_esperados": ["hipertension-pulmonar"], "claves": ["oxígeno"]}
+{"id": "hp-sexo", "pregunta": "¿La hipertensión pulmonar es más frecuente en mujeres o en hombres?", "docs_esperados": ["hipertension-pulmonar"], "claves": ["mujeres"]}
+{"id": "hp-edad", "pregunta": "¿A qué edad se suele diagnosticar la hipertensión pulmonar?", "docs_esperados": ["hipertension-pulmonar"], "claves": ["30", "60"]}
+{"id": "hp-complicaciones", "pregunta": "¿Qué complicaciones puede traer la hipertensión pulmonar si empeora?", "docs_esperados": ["hipertension-pulmonar"], "claves": ["arritmias"]}
+{"id": "tep-que-es", "pregunta": "¿Qué es una embolia pulmonar?", "docs_esperados": ["embolia-pulmonar"], "claves": ["bloqueo"]}
+{"id": "tep-tratamiento", "pregunta": "¿Cómo se trata un TEP?", "docs_esperados": ["embolia-pulmonar"], "claves": ["anticoagulantes"]}
+{"id": "tvp-sintomas", "pregunta": "¿Qué síntomas da una trombosis venosa profunda?", "docs_esperados": ["trombosis-venosa-profunda"], "claves": ["dolor", "enrojecimiento"]}
+{"id": "tvp-viaje", "pregunta": "¿Qué conviene hacer en un viaje largo para evitar una TVP?", "docs_esperados": ["trombosis-venosa-profunda"], "claves": ["caminar"]}
+{"id": "anticoag-efectos", "pregunta": "¿Qué efectos secundarios tienen los anticoagulantes?", "docs_esperados": ["anticoagulantes-y-antiplaquetarios"], "claves": ["sangrado"]}
+{"id": "o2-riesgos", "pregunta": "¿Qué riesgos tiene usar oxígeno en casa?", "docs_esperados": ["terapia-con-oxigeno"], "claves": ["incendio"]}
+{"id": "o2-quien", "pregunta": "¿Quién necesita terapia con oxígeno?", "docs_esperados": ["terapia-con-oxigeno"], "claves": ["oxígeno en la sangre"]}
+{"id": "rehab-que-es", "pregunta": "¿Qué es la rehabilitación pulmonar?", "docs_esperados": ["rehabilitacion-pulmonar"], "claves": ["programa"]}
+{"id": "trasplante-indicaciones", "pregunta": "¿Qué enfermedades pueden llevar a un trasplante de pulmón?", "docs_esperados": ["trasplante-de-pulmon"], "claves": ["fibrosis"]}
+{"id": "trasplante-complicaciones", "pregunta": "¿Cuáles son las complicaciones del trasplante de pulmón?", "docs_esperados": ["trasplante-de-pulmon"], "claves": ["rechazo"]}
+{"id": "fpi-que-es", "pregunta": "¿Qué es la fibrosis pulmonar idiopática?", "docs_esperados": ["fibrosis-pulmonar"], "claves": ["causa"]}
+{"id": "apnea-diagnostico", "pregunta": "¿Cómo se diagnostica la apnea del sueño?", "docs_esperados": ["apnea-del-sueno"], "claves": ["examen del sueño"]}
+{"id": "apnea-riesgo", "pregunta": "¿Quiénes tienen más riesgo de tener apnea del sueño?", "docs_esperados": ["apnea-del-sueno"], "claves": ["sobrepeso"]}
+{"id": "ccd-que-es", "pregunta": "¿En qué consiste un cateterismo cardíaco?", "docs_esperados": ["pruebas-para-la-salud-del-corazon", "defectos-cardiacos-congenitos"], "claves": ["catéter"]}
+{"id": "esclero-pulmon", "pregunta": "¿La esclerodermia puede afectar los pulmones?", "docs_esperados": ["esclerodermia"], "claves": ["pulmonar"]}
+{"id": "ic-causas", "pregunta": "¿Qué causa la insuficiencia cardíaca?", "docs_esperados": ["fallo-cardiaco"], "claves": ["presión arterial alta"]}
+{"id": "eco-fetal", "pregunta": "¿En qué semanas del embarazo se hace un ecocardiograma fetal?", "docs_esperados": ["defectos-cardiacos-congenitos"], "claves": ["18", "22"]}
+{"id": "enfisema-que-es", "pregunta": "¿Qué es el enfisema?", "docs_esperados": ["enfisema"], "claves": ["epoc"]}
+{"id": "valvulas", "pregunta": "¿Cuáles son las cuatro válvulas del corazón?", "docs_esperados": ["enfermedades-de-las-valvulas-del-corazon"], "claves": ["tricúspide", "mitral"]}
+{"id": "sin-dosis-sildenafil", "pregunta": "¿Cuál es la dosis de sildenafil para la hipertensión pulmonar?", "docs_esperados": [], "claves": []}
+{"id": "sin-papm", "pregunta": "¿Qué valor de presión pulmonar media en el cateterismo define la hipertensión pulmonar?", "docs_esperados": [], "claves": []}
+{"id": "sin-bosentan-precio", "pregunta": "¿Cuánto cuesta el bosentán en Argentina?", "docs_esperados": [], "claves": []}
+{"id": "sin-sotatercept", "pregunta": "¿Qué es el sotatercept y cómo actúa?", "docs_esperados": [], "claves": []}
+{"id": "sin-horario", "pregunta": "¿Cuál es el horario de atención del consultorio?", "docs_esperados": [], "claves": []}
+{"id": "sin-rvp", "pregunta": "¿Cómo se calcula la resistencia vascular pulmonar en unidades Wood?", "docs_esperados": [], "claves": []}

@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Tests
+        run: python -m pytest -q
+      # Sin Ollama en el CI: BM25 + respuesta extractiva. Falla si la recuperación o la abstención empeoran.
+      - name: Evaluación (línea de base)
+        run: python scripts/evaluar.py --modo bm25 --minimos hit@k=0.95,mrr=0.9,abstencion_correcta=0.95,citas_validas=1
+      - name: Reporte
+        if: always()
+        run: cat reportes/*.md >> "$GITHUB_STEP_SUMMARY"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Imagen y /preguntar sin Ollama
+        run: |
+          docker build -t hp-rag-lab .
+          docker run -d --name api -p 8000:8000 -e USAR_OLLAMA=0 hp-rag-lab
+          for i in $(seq 1 30); do curl -sf localhost:8000/salud && break; sleep 2; done
+          curl -sf -X POST localhost:8000/preguntar -H 'Content-Type: application/json' \
+            -d '{"pregunta":"¿Qué síntomas tiene la hipertensión pulmonar?"}' | tee r.json
+          jq -e '.abstuvo == false and (.citas | length) > 0' r.json
+          test "$(docker exec api id -u)" != "0"

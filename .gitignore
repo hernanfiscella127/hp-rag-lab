@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.cache/
+.venv/
+venv/
+reportes/*.md
+!reportes/ollama-*.md

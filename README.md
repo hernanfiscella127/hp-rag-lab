@@ -1,0 +1,105 @@
+# hp-rag-lab
+
+Preguntas y respuestas **con citas** sobre documentos de salud en español, con un modelo de lenguaje local
+(Ollama) y una evaluación que mide si el sistema encuentra el documento correcto, cita lo que usa y **se
+niega a contestar lo que los documentos no dicen**.
+
+Es un laboratorio, no un producto médico: los documentos son información general para pacientes.
+
+## Qué hace
+
+```
+pregunta ─► búsqueda híbrida ──────────────► modelo de lenguaje ──► respuesta con [n]
+            BM25 (léxica, con abreviaturas)   sólo con los fragmentos   o «No encuentro esa
+            + vectores (bge-m3)               numerados                 información…»
+            fusionadas con RRF
+```
+
+- **Corpus**: 22 resúmenes de temas de MedlinePlus en español (hipertensión pulmonar y lo que la causa, la
+  acompaña o se usa para estudiarla y tratarla), 148 fragmentos por sección.
+- **Búsqueda**: BM25 propio (sin dependencias) con normalización del español y expansión de abreviaturas
+  clínicas (HP, TEP, TVP, EPOC, IC…); vectores de Ollama en memoria con numpy, cacheados en disco; fusión
+  por Reciprocal Rank Fusion, que no mezcla puntajes de escalas distintas.
+- **Generación**: el prompt obliga a citar cada oración con `[n]` y a contestar una frase fija cuando los
+  fragmentos no alcanzan. Sin Ollama hay una respuesta **extractiva** (copia el pasaje mejor ubicado) que
+  sirve de línea de base y deja correr todo en el CI.
+- **API** (FastAPI): `GET /salud`, `POST /buscar`, `POST /preguntar`. La respuesta trae sólo las fuentes citadas,
+  con su URL.
+
+## Evaluación
+
+`datos/preguntas.jsonl`: 33 preguntas revisadas a mano. 27 tienen respuesta en el corpus (con el documento
+esperado y palabras clave que la respuesta debería tener) y 6 **no** la tienen a propósito: dosis de
+sildenafil, el umbral de PAPm del cateterismo, el precio del bosentán, sotatercept, cálculo de la RVP y un
+horario. Un sistema que "contesta igual" con lo que sabe el modelo falla ahí.
+
+| Métrica | Qué mide |
+|---|---|
+| `hit@k`, `mrr`, `top1` | si el documento esperado está entre los k fragmentos recuperados y en qué posición |
+| `abstencion_correcta` | responde las que tienen respuesta y se niega en las que no |
+| `citas_validas` | toda respuesta cita y sólo fragmentos que existen |
+| `cita_al_esperado` | alguna cita apunta al documento correcto |
+| `claves` | proporción de palabras clave esperadas presentes en la respuesta |
+| `fidelidad` | (con `--juez`) un modelo revisa si cada afirmación está en los fragmentos |
+
+Línea de base (BM25 + extractiva, k = 4, la que corre el CI):
+
+| hit@4 | MRR | top1 | abstención correcta | citas válidas | cita al esperado | claves |
+|---|---|---|---|---|---|---|
+| 1,00 | 0,96 | 0,93 | 1,00 | 1,00 | 0,93 | 0,44 |
+
+Las claves bajas son esperables: la extractiva copia un pasaje y no arma una respuesta. Es el número que
+el modelo de lenguaje tiene que mejorar sin perder abstención ni fidelidad.
+
+```bash
+python scripts/evaluar.py                                      # línea de base, sin Ollama
+python scripts/evaluar.py --ollama --modo hibrido --juez       # vectores + modelo + juez
+```
+
+Cada corrida deja una tabla por pregunta en `reportes/`. El CI falla si la línea de base baja de
+`hit@k 0,95`, `MRR 0,9`, `abstención 0,95` o `citas válidas 1`.
+
+## Correrlo
+
+Con Docker (API + Ollama):
+
+```bash
+docker compose up -d
+docker compose exec ollama ollama pull bge-m3
+docker compose exec ollama ollama pull qwen2.5:7b
+docker compose restart api
+curl -X POST localhost:8000/preguntar -H "Content-Type: application/json" \
+  -d '{"pregunta": "¿Qué síntomas tiene la hipertensión pulmonar?"}'
+```
+
+Sin Docker (Python 3.13):
+
+```bash
+pip install -r requirements.txt
+python -m pytest -q
+uvicorn hp_rag.api:app          # usa Ollama en localhost:11434 si está; si no, BM25 + extractiva
+```
+
+Variables: `OLLAMA_URL`, `MODELO_CHAT` (`qwen2.5:7b`), `MODELO_EMBED` (`bge-m3`, multilingüe), `USAR_OLLAMA=0`,
+`CACHE_DIR`.
+
+## Decisiones
+
+- **Vectores en numpy y no una base vectorial**: con 148 fragmentos un producto matricial tarda menos de un
+  milisegundo. Una base vectorial (pgvector, Qdrant) recién se justifica con cientos de miles.
+- **BM25 además de vectores**: las preguntas clínicas traen siglas y nombres propios que los embeddings
+  confunden; la búsqueda léxica los encuentra exactos.
+- **Abstención medida, no supuesta**: el prompt la pide y el set de evaluación la comprueba con preguntas
+  que el corpus no responde.
+- **Modelo local**: nada sale de la máquina y cualquiera puede reproducirlo sin una clave de API.
+
+## Datos y licencia
+
+El código es MIT (`LICENSE`). Los documentos de `datos/corpus.jsonl` son resúmenes de temas de salud de
+MedlinePlus, de dominio público según la
+[política de la National Library of Medicine](https://medlineplus.gov/faq/copyrightfaq.html). Fuente:
+MedlinePlus, National Library of Medicine. Este proyecto no está afiliado a la NLM ni avalado por ella.
+`scripts/descargar_corpus.py` los vuelve a bajar del
+[Web Service de MedlinePlus](https://medlineplus.gov/about/developers/webservices/) y guarda sólo los
+resúmenes: el contenido con copyright de MedlinePlus (enciclopedia A.D.A.M., monografías de medicamentos)
+no se usa.
