@@ -8,7 +8,7 @@ from hp_rag.buscador import Buscador, IndiceVectorial
 from hp_rag.evaluacion import cargar_preguntas, cobertura_claves, evaluar
 from hp_rag.fragmentos import cargar_corpus, fragmentar
 from hp_rag.generador import NO_SE, GeneradorExtractivo, GeneradorOllama, extraer_citas
-from hp_rag.texto import tokens
+from hp_rag.texto import aclarar_siglas, tokens
 
 
 @pytest.fixture(scope="module")
@@ -29,6 +29,12 @@ def embedder_falso(textos):
 
 def test_abreviaturas_se_expanden_y_las_tildes_no_importan():
     assert tokens("síntomas de la HP", expandir=True) == tokens("sintomas hipertension pulmonar")
+
+
+def test_siglas_aclaradas_para_vectores_y_modelo():
+    assert aclarar_siglas("¿Cómo se trata un TEP?") == "¿Cómo se trata un TEP? (TEP: embolia pulmonar)"
+    # Sólo siglas en mayúsculas: «les» o «eco» como palabras comunes no se tocan.
+    assert aclarar_siglas("les hicieron un eco") == "les hicieron un eco"
 
 
 def test_plural_y_singular_comparten_raiz():

@@ -18,7 +18,7 @@ pregunta ─► búsqueda híbrida ──────────────►
 - **Corpus**: 22 resúmenes de temas de MedlinePlus en español (hipertensión pulmonar y lo que la causa, la
   acompaña o se usa para estudiarla y tratarla), 148 fragmentos por sección.
 - **Búsqueda**: BM25 propio (sin dependencias) con normalización del español y expansión de abreviaturas
-  clínicas (HP, TEP, TVP, EPOC, IC…); vectores de Ollama en memoria con numpy, cacheados en disco; fusión
+  clínicas (HP, TEP, TVP, EPOC, IC…), que también se aclaran en la pregunta para los vectores y el modelo; vectores de Ollama en memoria con numpy, cacheados en disco; fusión
   por Reciprocal Rank Fusion, que no mezcla puntajes de escalas distintas.
 - **Generación**: el prompt obliga a citar cada oración con `[n]` y a contestar una frase fija cuando los
   fragmentos no alcanzan. Sin Ollama hay una respuesta **extractiva** (copia el pasaje mejor ubicado) que
@@ -50,6 +50,25 @@ Línea de base (BM25 + extractiva, k = 4, la que corre el CI):
 
 Las claves bajas son esperables: la extractiva copia un pasaje y no arma una respuesta. Es el número que
 el modelo de lenguaje tiene que mejorar sin perder abstención ni fidelidad.
+
+Con modelo de lenguaje (`qwen2.5:7b` y `bge-m3` en Ollama, GPU local, 14/12/2026; reportes completos en
+`reportes/ollama-*.md`):
+
+| Búsqueda | hit@4 | MRR | top1 | abstención correcta | citas válidas | cita al esperado | claves | fidelidad (juez) | mediana |
+|---|---|---|---|---|---|---|---|---|---|
+| BM25 | 1,00 | 0,96 | 0,93 | 1,00 | 1,00 | 1,00 | 0,89 | — | 3,1 s |
+| vectores | 1,00 | 1,00 | 1,00 | 1,00 | 1,00 | 1,00 | 0,96 | — | 5,2 s |
+| híbrida | 1,00 | 1,00 | 1,00 | 1,00 | 1,00 | 0,96 | 0,89 | 1,00 | 5,3 s |
+
+El modelo dobla las claves de la línea de base (0,44 → 0,89–0,96) sin perder la abstención: se negó a
+contestar las 6 preguntas sin respuesta en el corpus, incluidas la dosis de sildenafil y el umbral de PAPm,
+que un modelo "sabe" de memoria.
+
+**Lo que el juez no vio.** En la primera corrida, «¿Cómo se trata un TEP?» se respondió con el tratamiento de
+la trombosis venosa profunda, rotulada «(TEP)». El juez la dio por fiel: cada dato estaba en un fragmento,
+pero era la enfermedad equivocada. Los vectores y el modelo no conocían la sigla. Ahora la pregunta llega
+con las siglas aclaradas (`aclarar_siglas`, con test) y la respuesta es la de la embolia pulmonar. Por eso
+el juez es una alarma barata y no reemplaza leer las respuestas.
 
 ```bash
 python scripts/evaluar.py                                      # línea de base, sin Ollama

@@ -58,6 +58,19 @@ def tokens(texto: str, expandir: bool = False) -> list[str]:
     return [_raiz(p) for p in palabras if p not in STOPWORDS and len(p) > 1]
 
 
+def aclarar_siglas(pregunta: str) -> str:
+    """«¿Cómo se trata un TEP?» → «¿Cómo se trata un TEP? (TEP: embolia pulmonar)». Para los vectores y para el
+    modelo de lenguaje, que no saben qué sigla usa el servicio: sin esto, un TEP se respondía como una TVP."""
+    vistas = []
+    for palabra in re.findall(r"[A-Za-z0-9]+", pregunta):
+        clave = palabra.lower()
+        if clave in ABREVIATURAS and palabra.isupper() and palabra not in vistas:
+            vistas.append(palabra)
+    if not vistas:
+        return pregunta
+    return f"{pregunta} ({'; '.join(f'{s}: {ABREVIATURAS[s.lower()]}' for s in vistas)})"
+
+
 def oraciones(texto: str) -> list[str]:
     partes = []
     for linea in texto.splitlines():

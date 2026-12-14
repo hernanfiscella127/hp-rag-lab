@@ -14,7 +14,8 @@ class ErrorOllama(RuntimeError):
 
 
 class ClienteOllama:
-    def __init__(self, url: str = "http://localhost:11434", timeout: float = 120):
+    # 5 minutos: la primera llamada carga el modelo en memoria (con 7B puede pasar de 2 minutos).
+    def __init__(self, url: str = "http://localhost:11434", timeout: float = 300):
         self.url = url.rstrip("/")
         self.timeout = timeout
 

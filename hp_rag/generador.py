@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 from .buscador import Resultado
 from .ollama import ClienteOllama
-from .texto import oraciones, tokens
+from .texto import aclarar_siglas, oraciones, tokens
 
 NO_SE = "No encuentro esa información en los documentos disponibles."
 
@@ -53,7 +53,7 @@ class GeneradorOllama:
             return Respuesta(NO_SE, True, [], self.modelo)
         mensajes = [
             {"role": "system", "content": SISTEMA},
-            {"role": "user", "content": f"Fragmentos:\n\n{contexto(resultados)}\n\nPregunta: {pregunta}"},
+            {"role": "user", "content": f"Fragmentos:\n\n{contexto(resultados)}\n\nPregunta: {aclarar_siglas(pregunta)}"},
         ]
         texto = self.cliente.chat(mensajes, self.modelo).strip()
         abstuvo = _es_abstencion(texto)

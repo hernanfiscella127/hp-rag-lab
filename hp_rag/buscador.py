@@ -11,7 +11,7 @@ import numpy as np
 
 from .bm25 import BM25
 from .fragmentos import Fragmento
-from .texto import tokens
+from .texto import aclarar_siglas, tokens
 
 Embedder = Callable[[list[str]], np.ndarray]
 MODOS = ("bm25", "vector", "hibrido")
@@ -66,7 +66,7 @@ class Buscador:
 
     def _orden_vector(self, pregunta: str) -> list[tuple[int, float]]:
         assert self.vectorial is not None
-        s = self.vectorial.similitudes(pregunta)
+        s = self.vectorial.similitudes(aclarar_siglas(pregunta))
         return [(int(i), float(s[i])) for i in np.argsort(-s)]
 
     def cobertura(self, pregunta: str, indice: int) -> float:
