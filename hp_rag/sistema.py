@@ -22,6 +22,7 @@ class Configuracion:
     modelo_chat: str = "qwen2.5:7b"
     modelo_embed: str = "bge-m3"
     usar_ollama: bool = True
+    motor: str = "propio"  # «propio» (generador.py) o «langgraph» (grafo.py)
     cache: Path = Path(".cache")
 
     @classmethod
@@ -31,6 +32,7 @@ class Configuracion:
             modelo_chat=os.getenv("MODELO_CHAT", cls.modelo_chat),
             modelo_embed=os.getenv("MODELO_EMBED", cls.modelo_embed),
             usar_ollama=os.getenv("USAR_OLLAMA", "1") not in ("0", "false", "no"),
+            motor=os.getenv("MOTOR", cls.motor),
             cache=Path(os.getenv("CACHE_DIR", ".cache")),
         )
 
@@ -58,10 +60,20 @@ def armar(conf: Configuracion | None = None) -> Sistema:
                 avisos.append(f"Sin vectores: {e}")
         else:
             avisos.append(f"Sin vectores: falta el modelo {conf.modelo_embed} en {conf.ollama_url} (sólo BM25).")
-        if cliente.tiene(conf.modelo_chat):
-            generador = GeneradorOllama(cliente, conf.modelo_chat)
-        else:
+    buscador = Buscador(fragmentos, vectorial)
+    if conf.usar_ollama:
+        if not cliente.tiene(conf.modelo_chat):
             avisos.append(f"Sin modelo de lenguaje: falta {conf.modelo_chat} (respuesta extractiva).")
+        elif conf.motor == "langgraph":
+            from langchain_ollama import ChatOllama
+
+            from .grafo import GeneradorGrafo, RetrieverHpRag
+
+            # Mismas opciones que ClienteOllama.chat: temperatura 0 y semilla fija.
+            llm = ChatOllama(model=conf.modelo_chat, base_url=conf.ollama_url, temperature=0, seed=7)
+            generador = GeneradorGrafo(llm, conf.modelo_chat, RetrieverHpRag(buscador=buscador))
+        else:
+            generador = GeneradorOllama(cliente, conf.modelo_chat)
     for a in avisos:
         log.warning(a)
-    return Sistema(Buscador(fragmentos, vectorial), generador, avisos)
+    return Sistema(buscador, generador, avisos)

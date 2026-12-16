@@ -56,6 +56,7 @@ class RespuestaApi(BaseModel):
     modo: str
     generador: str
     ms: float
+    pasos: list[str] = []
     aviso: str = AVISO
 
 
@@ -83,4 +84,4 @@ def preguntar(p: Pedido) -> RespuestaApi:
         respuesta=r.texto, abstuvo=r.abstuvo, citas=r.citas,
         # Sólo las fuentes citadas: lo demás no respalda nada de la respuesta.
         fuentes=[Fuente.de(n, x.fragmento, x.puntaje) for n, x in enumerate(res, 1) if n in r.citas],
-        modo=modo, generador=r.generador, ms=round((time.perf_counter() - t0) * 1000, 1))
+        modo=modo, generador=r.generador, pasos=r.pasos, ms=round((time.perf_counter() - t0) * 1000, 1))

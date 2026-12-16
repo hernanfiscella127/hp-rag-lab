@@ -25,6 +25,8 @@ pregunta ─► búsqueda híbrida ──────────────►
   sirve de línea de base y deja correr todo en el CI.
 - **API** (FastAPI): `GET /salud`, `POST /buscar`, `POST /preguntar`. La respuesta trae sólo las fuentes citadas,
   con su URL.
+- **Dos motores, misma evaluación**: el propio (`generador.py`, Python sin frameworks) y uno armado con
+  **LangGraph y LangChain** (`grafo.py`, `MOTOR=langgraph`). Ver [Motor LangGraph](#motor-langgraph).
 
 ## Evaluación
 
@@ -105,6 +107,60 @@ python scripts/evaluar.py --ollama --modo hibrido --juez --preguntas datos/pregu
 Cada corrida deja una tabla por pregunta en `reportes/`. El CI falla si la línea de base baja de
 `hit@k 0,95`, `MRR 0,9`, `abstención 0,95` o `citas válidas 1`.
 
+## Motor LangGraph
+
+La misma cadena, armada como grafo de estados con LangGraph. Usa piezas de LangChain: `ChatOllama`
+(`langchain-ollama`) como modelo y un `BaseRetriever` (`RetrieverHpRag`) que envuelve la búsqueda híbrida del
+lab. El prompt, los fragmentos y la regla de **una** corrección son los mismos que en el motor propio, con un
+test que compara los mensajes. Así la evaluación mide sólo el cambio de framework.
+
+```mermaid
+graph TD;
+	__start__([inicio]) --> preparar;
+	preparar -.->|sin fragmentos dados| buscar;
+	preparar -.->|fragmentos dados| generar;
+	preparar -.->|lista vacía| abstenerse;
+	buscar -.->|hay fragmentos| generar;
+	buscar -.->|ninguno| abstenerse;
+	generar -.->|cita o se abstiene| __end__([fin]);
+	generar -.->|sin citas| pedir_citas;
+	pedir_citas --> __end__;
+	abstenerse --> __end__;
+```
+
+- `preparar` aclara las siglas (TEP, TVP…). `buscar` llama al retriever. `generar` pide la respuesta.
+  `pedir_citas` hace la única corrección. `abstenerse` contesta la frase fija sin llamar al modelo.
+- Las decisiones (¿hay fragmentos?, ¿citó?) son aristas condicionales. Así cada regla queda en un solo
+  lugar, se ve en el diagrama y se prueba por separado (`tests/test_grafo.py`, con un modelo falso de
+  LangChain y sin Ollama).
+- `pasos` acumula los nodos recorridos (un reducer `operator.add`) y la API los devuelve en `/preguntar`.
+  Así se ve en cada respuesta si hizo falta la corrección.
+- `python -m hp_rag.grafo` imprime el diagrama que genera LangGraph.
+
+Resultado con búsqueda híbrida, `qwen2.5:7b` y `bge-m3`, en la misma máquina el 16/12/2026 (reportes en
+`reportes/ollama-hibrido-langgraph-*.md`):
+
+| Motor | Desarrollo (33): claves / citas / abstención | Validación (16): claves / citas / abstención | mediana |
+|---|---|---|---|
+| Propio | 1,00 / 1,00 / 1,00 | 1,00 / 1,00 / 1,00 | 5,9 s / 6,1 s |
+| LangGraph | 1,00 / 1,00 / 1,00 | 1,00 / 1,00 / 1,00 | 4,7 s / 5,1 s |
+
+Las métricas son iguales. Entre las 49 respuestas, 3 cambian la redacción (por ejemplo, una lista que
+arranca con «Algunos de los síntomas más comunes son:»), con el mismo contenido y las mismas citas. La
+diferencia de tiempo sale de una sola corrida por motor, con el motor LangGraph corrido primero: no alcanza
+para decir que uno es más rápido.
+
+**Cuándo conviene cada uno.** Para una cadena lineal como esta, el motor propio alcanza y tiene menos
+dependencias. LangGraph empieza a pagar cuando el flujo tiene ciclos, varias herramientas, memoria entre turnos
+(checkpointer) o pausas para aprobación humana (`interrupt`). Por eso, en el backend .NET de la aplicación
+clínica real, el agente se escribió en C# replicando esos conceptos, y no se sumó un servicio en Python.
+
+```bash
+python scripts/evaluar.py --ollama --modo hibrido --motor langgraph
+python scripts/evaluar.py --ollama --modo hibrido --motor langgraph --preguntas datos/preguntas-validacion.jsonl
+MOTOR=langgraph uvicorn hp_rag.api:app
+```
+
 ## Correrlo
 
 Con Docker (API + Ollama):
@@ -127,7 +183,7 @@ uvicorn hp_rag.api:app          # usa Ollama en localhost:11434 si está; si no,
 ```
 
 Variables: `OLLAMA_URL`, `MODELO_CHAT` (`qwen2.5:7b`), `MODELO_EMBED` (`bge-m3`, multilingüe), `USAR_OLLAMA=0`,
-`CACHE_DIR`.
+`CACHE_DIR`, `MOTOR` (`propio` o `langgraph`).
 
 ## Decisiones
 

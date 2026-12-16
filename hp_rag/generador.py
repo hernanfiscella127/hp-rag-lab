@@ -32,6 +32,7 @@ class Respuesta:
     abstuvo: bool
     citas: list[int] = field(default_factory=list)
     generador: str = ""
+    pasos: list[str] = field(default_factory=list)  # nodos recorridos (sólo el motor langgraph)
 
     def citas_validas(self, n_fragmentos: int) -> bool:
         return all(1 <= c <= n_fragmentos for c in self.citas)

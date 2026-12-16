@@ -21,6 +21,7 @@ services:
       OLLAMA_URL: http://ollama:11434
       MODELO_CHAT: ${MODELO_CHAT:-qwen2.5:7b}
       MODELO_EMBED: ${MODELO_EMBED:-bge-m3}
+      MOTOR: ${MOTOR:-propio}
     volumes:
       - cache:/cache
     ports:

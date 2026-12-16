@@ -2,6 +2,7 @@
 
   python scripts/evaluar.py                                  # BM25 + extractivo, sin Ollama (lo que corre el CI)
   python scripts/evaluar.py --ollama --modo hibrido --juez   # vectores + modelo de lenguaje + juez de fidelidad
+  python scripts/evaluar.py --ollama --modo hibrido --motor langgraph   # lo mismo, armado con LangGraph
   python scripts/evaluar.py --minimos hit@k=0.95,abstencion_correcta=0.9   # falla si no llega
 """
 
@@ -23,6 +24,7 @@ def main() -> int:
     ap.add_argument("--modo", default="bm25", choices=["bm25", "vector", "hibrido"])
     ap.add_argument("--k", type=int, default=4)
     ap.add_argument("--ollama", action="store_true", help="usar Ollama (vectores y modelo de lenguaje)")
+    ap.add_argument("--motor", default="propio", choices=["propio", "langgraph"], help="cómo se arma la respuesta")
     ap.add_argument("--juez", action="store_true", help="juez de fidelidad con el modelo de lenguaje")
     ap.add_argument("--minimos", default="", help="metrica=valor,… ; sale con 1 si alguna queda abajo")
     ap.add_argument("--preguntas", type=Path, default=None, help="otro set (p. ej. datos/preguntas-validacion.jsonl)")
@@ -31,6 +33,7 @@ def main() -> int:
 
     conf = Configuracion.desde_entorno()
     conf.usar_ollama = a.ollama
+    conf.motor = a.motor
     s = armar(conf)
     if a.modo not in s.buscador.modos:
         sys.exit(f"El modo {a.modo} necesita el modelo de vectores: {'; '.join(s.avisos)}")
